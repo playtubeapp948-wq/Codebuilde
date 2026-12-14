@@ -1,0 +1,6 @@
+{
+  "name": "CodeBuilder",
+  "description": "Online code editor and app builder with live HTML and Flutter preview, interactive terminal, and APK/AAB build workflow.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

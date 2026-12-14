@@ -262,7 +262,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
         <div
           ref={gutterRef}
           aria-hidden="true"
-          className="w-12 py-4 pr-3 text-right font-mono text-[13px] leading-6 text-slate-500 bg-[#0b101b] border-r border-slate-800/70 select-none overflow-hidden tabular-nums shrink-0"
+          className="w-11 sm:w-12 py-4 pr-2.5 sm:pr-3 text-right font-mono text-sm md:text-[13px] leading-6 text-slate-500 bg-[#0b101b] border-r border-slate-800/70 select-none overflow-hidden tabular-nums shrink-0"
         >
           {lines.map((_, idx) => (
             <div key={idx}>{idx + 1}</div>
@@ -283,7 +283,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
           onKeyDown={handleKeyDown}
           spellCheck={false}
           wrap="off"
-          className="flex-1 w-full h-full p-4 font-mono text-[13px] leading-6 text-slate-100 bg-[#0c1220] resize-none focus:outline-none overflow-auto caret-blue-400"
+          className="flex-1 w-full h-full p-3 sm:p-4 font-mono text-sm md:text-[13px] leading-6 text-slate-100 bg-[#0c1220] resize-none focus:outline-none overflow-auto caret-blue-400"
         />
       </div>
     </div>

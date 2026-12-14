@@ -1,5 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import {
+  Code2,
+  Eye,
+  FolderOpen,
+  Loader2,
+  Rocket,
+  Terminal as TerminalIcon,
+} from 'lucide-react';
 import { TopNav } from './components/TopNav';
 import { ActivityRail } from './components/ActivityRail';
 import { FileExplorer } from './components/FileExplorer';
@@ -9,6 +16,7 @@ import { LivePreviewPane } from './components/LivePreviewPane';
 import { BuildSidebar } from './components/BuildSidebar';
 import { ActionModal } from './components/ActionModal';
 import { LoginPage } from './components/LoginPage';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { auth, onAuthStateChanged, signOut, User } from './firebase';
 import {
   INITIAL_PROJECT_FILES,
@@ -31,6 +39,8 @@ import {
 } from './types/ide';
 
 const STORAGE_KEY = 'codebuilder_workspace_v1';
+
+type MobileWorkspaceTab = 'files' | 'code' | 'preview' | 'console' | 'build';
 
 interface StoredWorkspace {
   projects: SavedProject[];
@@ -61,6 +71,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [showLoginPage, setShowLoginPage] = useState<boolean>(true);
+  const [mobileTab, setMobileTab] = useState<MobileWorkspaceTab>('code');
 
   const [projects, setProjects] = useState<SavedProject[]>(initialWorkspace.projects);
   const [currentProjectId, setCurrentProjectId] = useState<string>(
@@ -225,6 +236,7 @@ export default function App() {
     } else if (selected?.language === 'dart') {
       setEditorMode('flutter');
     }
+    setMobileTab('code');
   };
 
   const handleCloseTab = (fileId: string) => {
@@ -262,6 +274,7 @@ export default function App() {
     updateProjectFiles((files) => [...files, newFile]);
     setActiveFileId(newFile.id);
     setOpenTabIds((prev) => [...prev, newFile.id]);
+    setMobileTab('code');
     showToast(`Created ${path}`);
   };
 
@@ -310,6 +323,7 @@ export default function App() {
       ...prev,
       `[${new Date().toLocaleTimeString()}] Preview refreshed (${editorMode.toUpperCase()} mode)`,
     ]);
+    setMobileTab('preview');
     showToast('Live preview updated.');
   };
 
@@ -510,6 +524,7 @@ export default function App() {
             showToast('Opened guest workspace.');
           }}
         />
+        <OfflineIndicator />
         {toast && (
           <div
             role="status"
@@ -533,19 +548,170 @@ export default function App() {
     user?.displayName || user?.email?.split('@')[0] || 'Guest Developer';
   const userSubtitle = user?.email || 'Local Workspace';
 
+  const mobileTabs: {
+    id: MobileWorkspaceTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
+    { id: 'files', label: 'Files', icon: FolderOpen },
+    { id: 'code', label: 'Code', icon: Code2 },
+    { id: 'preview', label: 'Preview', icon: Eye },
+    { id: 'console', label: 'Console', icon: TerminalIcon },
+    { id: 'build', label: 'Build', icon: Rocket },
+  ];
+
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#0b101b] text-slate-100 flex flex-col">
+    <div className="h-[100dvh] w-screen overflow-hidden bg-[#0b101b] text-slate-100 flex flex-col">
       <TopNav
         activeSection={activeNavSection}
         user={user}
         onSelectSection={setActiveNavSection}
         onOpenModal={setActiveModal}
-        onTriggerBuild={() => handleStartBuild(buildFormat)}
+        onTriggerBuild={() => {
+          setMobileTab('build');
+          handleStartBuild(buildFormat);
+        }}
         onOpenLogin={() => setShowLoginPage(true)}
         onSignOut={handleSignOut}
       />
 
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+      {/* Mobile Touch-First Single-Panel Workspace (< md) */}
+      <main className="flex-1 flex flex-col min-h-0 overflow-hidden md:hidden">
+        {mobileTab === 'files' && (
+          <div className="flex-1 min-h-0 overflow-hidden">
+            <FileExplorer
+              projectName={currentProject.name}
+              files={currentProject.files}
+              activeFileId={activeFile.id}
+              isOpen={true}
+              onClose={() => setMobileTab('code')}
+              onSelectFile={handleSelectFile}
+              onCreateFile={handleCreateFile}
+              onDeleteFile={handleDeleteFile}
+            />
+          </div>
+        )}
+
+        {mobileTab === 'code' && (
+          <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+            <CodeEditorPane
+              files={currentProject.files}
+              openTabIds={openTabIds}
+              activeFile={activeFile}
+              editorMode={editorMode}
+              previewDevice={previewDevice}
+              isExplorerOpen={false}
+              isEditorMaximized={false}
+              onShowExplorer={() => setMobileTab('files')}
+              onChangeMode={handleChangeMode}
+              onSelectTab={handleSelectFile}
+              onCloseTab={handleCloseTab}
+              onAddNewTab={() =>
+                handleCreateFile(
+                  `page-${currentProject.files.length + 1}.html`,
+                  'web',
+                  'html'
+                )
+              }
+              onChangeContent={handleChangeContent}
+              onCursorChange={(line, col) => setCursorPos({ line, col })}
+              onRunPreview={handleRunPreview}
+              onToggleDevice={() =>
+                setPreviewDevice((d) => (d === 'mobile' ? 'desktop' : 'mobile'))
+              }
+              onRotateDevice={() => setIsLandscape((v) => !v)}
+              onFormatCode={handleFormatCode}
+              onToggleMaximize={() => setIsEditorMaximized((v) => !v)}
+            />
+          </div>
+        )}
+
+        {mobileTab === 'preview' && (
+          <div className="flex-1 min-h-0 overflow-hidden">
+            <LivePreviewPane
+              editorMode={editorMode}
+              htmlCode={activeHtmlPreviewCode}
+              previewDevice={previewDevice}
+              isLandscape={isLandscape}
+              previewRevision={previewRevision}
+              userName={userDisplayName}
+              userSubtitle={userSubtitle}
+              onChangeMode={handleChangeMode}
+              onOpenExportHtml={() => setActiveModal('export-html')}
+              onTriggerBuild={() => {
+                setMobileTab('build');
+                handleStartBuild(buildFormat);
+              }}
+            />
+          </div>
+        )}
+
+        {mobileTab === 'console' && (
+          <div className="flex-1 min-h-0 overflow-hidden">
+            <TerminalPanel
+              activeTab={bottomTab}
+              onSelectTab={setBottomTab}
+              entries={terminalEntries}
+              buildLogs={buildLogs}
+              problems={problems}
+              outputLogs={outputLogs}
+              onExecuteCommand={handleExecuteCommand}
+              onClearTerminal={() => {
+                if (bottomTab === 'terminal') setTerminalEntries([]);
+                if (bottomTab === 'logs') setBuildLogs([]);
+                if (bottomTab === 'output') setOutputLogs([]);
+              }}
+            />
+          </div>
+        )}
+
+        {mobileTab === 'build' && (
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            <BuildSidebar
+              buildFormat={buildFormat}
+              buildType={buildType}
+              buildStage={buildStage}
+              buildProgress={buildProgress}
+              lastArtifactName={lastArtifactName}
+              onChangeFormat={setBuildFormat}
+              onChangeBuildType={setBuildType}
+              onStartBuild={handleStartBuild}
+              onDownloadArtifact={handleDownloadArtifact}
+              onShareLink={handleShareLink}
+              onOpenModal={setActiveModal}
+            />
+          </div>
+        )}
+      </main>
+
+      {/* Mobile Bottom Tab Bar (Thumb Zone) */}
+      <nav
+        aria-label="Mobile workspace tabs"
+        className="md:hidden h-14 pb-safe border-t border-slate-800/90 bg-[#0f1624] grid grid-cols-5 shrink-0"
+      >
+        {mobileTabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = mobileTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setMobileTab(tab.id)}
+              className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors cursor-pointer ${
+                active
+                  ? 'text-blue-400'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Icon className="w-4.5 h-4.5" />
+              <span className="whitespace-nowrap">{tab.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Tablet & Desktop Multi-Pane IDE Layout (>= md) */}
+      <div className="hidden md:flex flex-1 min-h-0 overflow-hidden">
         <ActivityRail
           activeRail={activeRail}
           onSelectRail={setActiveRail}
@@ -649,7 +815,7 @@ export default function App() {
         </div>
       </div>
 
-      <footer className="h-7 border-t border-slate-800/90 bg-[#0f1624] px-4 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
+      <footer className="hidden md:flex h-7 border-t border-slate-800/90 bg-[#0f1624] px-4 items-center justify-between text-[11px] text-slate-400 shrink-0">
         <div className="flex items-center gap-3">
           <span className="text-slate-300 font-medium">{currentProject.name}</span>
           <span aria-hidden="true">·</span>
@@ -659,10 +825,10 @@ export default function App() {
           <span>
             Ln {cursorPos.line}, Col {cursorPos.col}
           </span>
-          <span aria-hidden="true" className="hidden sm:inline">·</span>
-          <span className="hidden sm:inline">Spaces: 2</span>
-          <span aria-hidden="true" className="hidden sm:inline">·</span>
-          <span className="hidden sm:inline">UTF-8</span>
+          <span aria-hidden="true">·</span>
+          <span>Spaces: 2</span>
+          <span aria-hidden="true">·</span>
+          <span>UTF-8</span>
           <span aria-hidden="true">·</span>
           <span className="text-slate-200 font-medium">{languageLabel}</span>
         </div>
@@ -683,10 +849,12 @@ export default function App() {
         onSignOut={handleSignOut}
       />
 
+      <OfflineIndicator />
+
       {toast && (
         <div
           role="status"
-          className="fixed bottom-10 right-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-medium text-slate-100 shadow-xl"
+          className="fixed bottom-18 md:bottom-10 right-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-medium text-slate-100 shadow-xl"
         >
           {toast}
         </div>

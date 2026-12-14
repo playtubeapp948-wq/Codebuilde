@@ -54,7 +54,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
   return (
     <section
       aria-label="Developer console"
-      className="h-44 border-t border-slate-800/90 bg-[#090e18] flex flex-col shrink-0"
+      className="h-full md:h-44 border-t border-slate-800/90 bg-[#090e18] flex flex-col shrink-0"
     >
       <div className="h-9 px-3 border-b border-slate-800/90 bg-[#0f1624] flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-1 overflow-x-auto">

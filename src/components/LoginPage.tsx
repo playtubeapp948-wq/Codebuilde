@@ -21,6 +21,7 @@ import {
   signInWithPopup,
   updateProfile,
 } from '../firebase';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface LoginPageProps {
   onSuccess: (message: string) => void;
@@ -115,7 +116,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   return (
     <div className="min-h-screen w-full bg-[#0b101b] text-slate-100 flex flex-col justify-between p-4 sm:p-6">
       {/* Minimal Single-Row Header */}
-      <header className="w-full max-w-6xl mx-auto flex items-center justify-between py-2">
+      <header className="w-full max-w-6xl mx-auto flex items-center justify-between py-2 gap-3">
         <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
           <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-sm">
             <Code2 className="w-4.5 h-4.5 text-white" />
@@ -125,13 +126,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={onContinueAsGuest}
-          className="text-xs font-medium text-slate-400 hover:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded px-2 py-1"
-        >
-          Open Editor as Guest
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <PWAInstallButton />
+          <button
+            type="button"
+            onClick={onContinueAsGuest}
+            className="min-h-[40px] sm:min-h-[36px] text-xs font-medium text-slate-400 hover:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded px-2.5 py-1.5"
+          >
+            Guest Mode
+          </button>
+        </div>
       </header>
 
       {/* Main Centered Auth Card */}

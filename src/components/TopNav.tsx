@@ -2,6 +2,7 @@ import React from 'react';
 import { Code2, FileCode2, LogIn, LogOut } from 'lucide-react';
 import { User } from '../firebase';
 import { ModalKind } from '../types/ide';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface TopNavProps {
   activeSection: string;
@@ -48,17 +49,17 @@ export const TopNav: React.FC<TopNavProps> = ({
     .toUpperCase();
 
   return (
-    <header className="h-14 border-b border-slate-800/90 bg-[#0f1624] px-4 lg:px-6 flex items-center justify-between gap-8 shrink-0">
+    <header className="h-13 sm:h-14 pt-safe border-b border-slate-800/90 bg-[#0f1624] px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-3 sm:gap-8 shrink-0">
       {/* Zone 1: Single-line Brand Wordmark */}
       <button
         type="button"
         onClick={() => onSelectSection('home')}
-        className="flex items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+        className="flex items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
       >
-        <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-sm">
-          <Code2 className="w-4.5 h-4.5 text-white" />
+        <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-sm">
+          <Code2 className="w-4 h-4 text-white" />
         </span>
-        <span className="text-lg font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0">
+        <span className="text-base sm:text-lg font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0">
           CodeBuilder
         </span>
       </button>
@@ -84,15 +85,18 @@ export const TopNav: React.FC<TopNavProps> = ({
         })}
       </nav>
 
-      {/* Zone 3: Primary Action + Account */}
-      <div className="flex items-center gap-2.5 shrink-0">
+      {/* Zone 3: Install + Primary Action + Account */}
+      <div className="flex items-center gap-2 shrink-0">
+        <PWAInstallButton />
+
         <button
           type="button"
           onClick={() => onOpenModal('export-html')}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+          className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
         >
           <FileCode2 className="w-3.5 h-3.5" />
-          <span>HTML Code</span>
+          <span className="hidden sm:inline">HTML Code</span>
+          <span className="sm:hidden">HTML</span>
         </button>
 
         {user ? (

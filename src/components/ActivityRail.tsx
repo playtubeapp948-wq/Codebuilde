@@ -33,7 +33,7 @@ export const ActivityRail: React.FC<ActivityRailProps> = ({
   return (
     <aside
       aria-label="Workspace tools"
-      className="w-16 lg:w-20 border-r border-slate-800/90 bg-[#0d1422] flex flex-col items-center justify-between py-3 shrink-0"
+      className="hidden md:flex w-16 lg:w-20 border-r border-slate-800/90 bg-[#0d1422] flex-col items-center justify-between py-3 shrink-0"
     >
       <div className="flex flex-col items-center gap-2 w-full px-1.5">
         {items.map((item) => {

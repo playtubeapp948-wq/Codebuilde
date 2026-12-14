@@ -45,12 +45,12 @@ export const LivePreviewPane: React.FC<LivePreviewPaneProps> = ({
       ? 'w-full h-full'
       : isLandscape
       ? 'w-full max-w-[360px] h-[250px]'
-      : 'w-[280px] h-[540px] max-h-full';
+      : 'w-full max-w-[320px] xl:w-[280px] h-[520px] max-h-full';
 
   return (
     <section
       aria-label="Live Preview"
-      className="w-full xl:w-[340px] border-t xl:border-t-0 xl:border-l border-slate-800/90 bg-[#0b101b] flex flex-col shrink-0"
+      className="w-full h-full xl:w-[340px] border-t xl:border-t-0 xl:border-l border-slate-800/90 bg-[#0b101b] flex flex-col shrink-0"
     >
       <div className="h-11 px-3.5 border-b border-slate-800/90 bg-[#0f1624] flex items-center justify-between gap-2 shrink-0">
         <span className="text-xs font-semibold text-slate-200 whitespace-nowrap">

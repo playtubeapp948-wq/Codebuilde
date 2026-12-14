@@ -91,7 +91,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
   const rootFiles = files.filter((f) => !f.folder);
 
   return (
-    <aside className="w-60 border-r border-slate-800/90 bg-[#0f1624] flex flex-col shrink-0 select-none">
+    <aside className="w-full md:w-60 h-full border-r border-slate-800/90 bg-[#0f1624] flex flex-col shrink-0 select-none">
       <div className="h-11 px-3 border-b border-slate-800/90 flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-slate-300 tracking-wide truncate">
           Project Explorer

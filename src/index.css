@@ -13,6 +13,8 @@
     font-family: var(--font-sans);
     background-color: #0b101b;
     color: #e2e8f0;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Subtle dark scrollbars for IDE panels */
@@ -30,6 +32,14 @@
   ::-webkit-scrollbar-thumb:hover {
     background: rgba(148, 163, 184, 0.32);
   }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 @media (prefers-reduced-motion: reduce) {
